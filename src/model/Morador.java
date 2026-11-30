@@ -1,27 +1,37 @@
 package model;
 
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+
 public class Morador {
+    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter
+            .ofPattern("dd/MM/uuuu")
+            .withResolverStyle(ResolverStyle.STRICT);
+
     private String nome;
     private String cpf;
     private String rg;
     private Sexo sexo;
-    private int idade;
+    private String dataNascimento;
     private double rendaMensal;
     private Status status;
 
-    public Morador(String nome, String cpf, String rg, Sexo sexo, int idade, double rendaMensal) {
+    public Morador(String nome, String cpf, String rg, Sexo sexo, String dataNascimento, double rendaMensal) {
         validarNome(nome);
         validarCpf(cpf);
         validarRg(rg);
         validarSexo(sexo);
-        validarIdade(idade);
+        validarDataNascimento(dataNascimento);
         validarRenda(rendaMensal);
 
         this.nome = nome.trim();
         this.cpf = cpf.trim();
         this.rg = rg.trim();
         this.sexo = sexo;
-        this.idade = idade;
+        this.dataNascimento = dataNascimento.trim();
         this.rendaMensal = rendaMensal;
         this.status = Status.ATIVO;
     }
@@ -58,9 +68,17 @@ public class Morador {
         }
     }
 
-    private static void validarIdade(int idade) {
-        if (idade < 0) {
-            throw new IllegalArgumentException("Idade não pode ser negativa: " + idade);
+    private static void validarDataNascimento(String dataNascimento) {
+        if (dataNascimento == null || dataNascimento.trim().isEmpty()) {
+            throw new IllegalArgumentException("Data de nascimento não pode ser vazia.");
+        }
+        try {
+            LocalDate data = LocalDate.parse(dataNascimento.trim(), FORMATO_DATA);
+            if (data.isAfter(LocalDate.now())) {
+                throw new IllegalArgumentException("Data de nascimento não pode ser futura: " + dataNascimento);
+            }
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Data de nascimento inválida (use uma data real no formato dd/MM/yyyy): " + dataNascimento);
         }
     }
 
@@ -68,6 +86,12 @@ public class Morador {
         if (rendaMensal < 0) {
             throw new IllegalArgumentException("Renda mensal não pode ser negativa: " + rendaMensal);
         }
+    }
+
+    // ----- método auxiliar opcional (útil para exibição da idade no UC09) -----
+    public int getIdadeCalculada() {
+        LocalDate nascimento = LocalDate.parse(this.dataNascimento, FORMATO_DATA);
+        return Period.between(nascimento, LocalDate.now()).getYears();
     }
 
     // ----- validação nos setters -----
@@ -84,8 +108,11 @@ public class Morador {
     public Sexo getSexo() { return sexo; }
     public void setSexo(Sexo sexo) { validarSexo(sexo); this.sexo = sexo; }
 
-    public int getIdade() { return idade; }
-    public void setIdade(int idade) { validarIdade(idade); this.idade = idade; }
+    public String getDataNascimento() { return dataNascimento; }
+    public void setDataNascimento(String dataNascimento) {
+        validarDataNascimento(dataNascimento);
+        this.dataNascimento = dataNascimento.trim();
+    }
 
     public double getRendaMensal() { return rendaMensal; }
     public void setRendaMensal(double rendaMensal) { validarRenda(rendaMensal); this.rendaMensal = rendaMensal; }
@@ -93,7 +120,7 @@ public class Morador {
     public Status getStatus() { return status; }
     public void setStatus(Status status) { this.status = status; }
 
-    // ---- Somente digitos no CPF -----
+    // ---- Somente dígitos no CPF -----
     public String getCpfNormalizado() {
         return cpf.replaceAll("\\D", "");
     }
@@ -113,6 +140,6 @@ public class Morador {
 
     @Override
     public String toString() {
-        return "Morador{" + nome + ", cpf=" + cpf + ", idade=" + idade + ", renda=" + rendaMensal + ", status=" + status + "}";
+        return "Morador{" + nome + ", cpf=" + cpf + ", dataNascimento=" + dataNascimento + ", renda=" + rendaMensal + ", status=" + status + "}";
     }
 }
