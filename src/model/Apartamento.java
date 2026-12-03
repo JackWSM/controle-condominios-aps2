@@ -1,6 +1,7 @@
 package model;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public abstract class Apartamento {
@@ -17,6 +18,9 @@ public abstract class Apartamento {
         if (andar < 0) {
             throw new IllegalArgumentException("Andar não pode ser negativo: " + andar);
         }
+        if (idEdificio <= 0) {
+            throw new IllegalArgumentException("ID do edifício deve ser positivo: " + idEdificio);
+        }
         this.numeroIdentificacao = numeroIdentificacao;
         this.andar = andar;
         this.idEdificio = idEdificio;
@@ -25,28 +29,34 @@ public abstract class Apartamento {
     }
 
     /**
-     * Identificaçao do apartamento - combinaçao numero+andar
+     * Identificação única do apartamento dentro do edifício (combinação número-andar).
      */
     public String getChaveIdentificacao() {
         return numeroIdentificacao + "-" + andar;
     }
 
     /**
-     * Adiciona morador apenas se não houver duplicidade (mesmo CPF) no apartamento.
+     * Adiciona morador apenas se não houver duplicidade de CPF ou RG no apartamento.
      */
     public void adicionarMorador(Morador morador) {
         if (morador == null) {
             throw new IllegalArgumentException("Morador não pode ser nulo.");
         }
-        if (moradores.contains(morador)) {
-            throw new IllegalArgumentException(
-                    "Já existe morador com o CPF " + morador.getCpf() + " neste apartamento.");
+        for (Morador existente : moradores) {
+            if (existente.getCpfNormalizado().equals(morador.getCpfNormalizado())) {
+                throw new IllegalArgumentException(
+                        "Já existe morador com o CPF " + morador.getCpf() + " neste apartamento.");
+            }
+            if (existente.getRgNormalizado().equals(morador.getRgNormalizado())) {
+                throw new IllegalArgumentException(
+                        "Já existe morador com o RG " + morador.getRg() + " neste apartamento.");
+            }
         }
         this.moradores.add(morador);
     }
 
     /**
-     * Renda média considerando APENAS moradores com status ATIVO.
+     * Renda média considerando apenas moradores com status ATIVO.
      */
     public double calcularRendaMedia() {
         double soma = 0.0;
@@ -81,10 +91,24 @@ public abstract class Apartamento {
     }
 
     public int getIdEdificio() { return idEdificio; }
-    public void setIdEdificio(int idEdificio) { this.idEdificio = idEdificio; }
+
+    public void setIdEdificio(int idEdificio) {
+        if (idEdificio <= 0) {
+            throw new IllegalArgumentException("ID do edifício deve ser positivo: " + idEdificio);
+        }
+        this.idEdificio = idEdificio;
+    }
 
     public Status getStatus() { return status; }
-    public void setStatus(Status status) { this.status = status; }
 
-    public List<Morador> getMoradores() { return moradores; }
+    public void setStatus(Status status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status não pode ser nulo.");
+        }
+        this.status = status;
+    }
+
+    public List<Morador> getMoradores() {
+        return Collections.unmodifiableList(moradores);
+    }
 }

@@ -1,6 +1,3 @@
-Salve o conteúdo abaixo em um arquivo chamado `README.md` na raiz do repositório `controle-condominios`:
-
-```markdown
 # Controle de Condomínios
 
 Aplicação em Java para gerenciamento de condomínios, edifícios, apartamentos (padrão e luxo) e moradores, executada via terminal com armazenamento em memória.
@@ -29,9 +26,9 @@ Projeto desenvolvido como Atividade Avaliativa N2 da disciplina de **Análise e 
 ## Regras de Negócio e Validações
 
 - **Condomínio:** número de identificação positivo e único; nome, cidade e bairro obrigatórios.
-- **Edifício:** número de identificação positivo e único dentro do condomínio; cores obrigatórias e quantidade de andares positiva.
-- **Apartamento:** identificação única por combinação `número-andar` dentro do edifício; o andar não pode ser negativo nem exceder o total de andares do edifício.
-- **Morador:** CPF único por apartamento (11 dígitos), RG com no mínimo 5 dígitos, data de nascimento válida no formato `dd/MM/yyyy` (não futura) e renda mensal não negativa.
+- **Edifício:** número de identificação positivo e único dentro do condomínio; cores obrigatórias e quantidade de andares positiva (não podendo ser reduzida abaixo do maior andar já ocupado por apartamentos).
+- **Apartamento:** identificação única por combinação `número-andar` dentro do edifício; o andar não pode ser negativo nem exceder o total de andares do edifício; atributos específicos obrigatórios.
+- **Morador:** CPF (11 dígitos) e RG (mínimo 5 dígitos) únicos no sistema; data de nascimento válida no formato `dd/MM/yyyy` (não futura); renda mensal não negativa.
 - **Renda Média:** calculada dinamicamente no apartamento considerando apenas moradores com status `ATIVO`.
 
 ---
@@ -58,47 +55,39 @@ controle-condominios/
 │   │   ├── Sexo.java
 │   │   └── Status.java
 │   └── view/
+│       ├── ConsoleHelper.java
+│       ├── MenuApartamento.java
+│       ├── MenuCondominio.java
+│       ├── MenuEdificio.java
+│       ├── MenuMorador.java
 │       └── MenuTerminal.java
+├── README.md
 └── .gitignore
 
-```
 
----
+Pré-requisitos
+Java JDK (versão 17 ou superior; desenvolvido com JDK 21)
 
-## Pré-requisitos
-
-* **Java JDK** (versão 17 ou superior; desenvolvido com JDK 21)
-
----
-
-## Como Compilar e Executar
-
+Como Compilar e Executar
 Na raiz do projeto, execute:
 
-### Windows (PowerShell / CMD)
-
-```powershell
+Windows (PowerShell / CMD)
+PowerShell
 javac -encoding UTF-8 -d bin src\model\*.java src\factory\*.java src\view\*.java src\Main.java
 java -cp bin Main
-
-```
-
-### Linux / macOS
-
-```bash
+Linux / macOS
+Bash
 javac -encoding UTF-8 -d bin src/model/*.java src/factory/*.java src/view/*.java src/Main.java
 java -cp bin Main
-
-```
-
----
-
-## Navegação no Terminal
-
+Navegação no Terminal
 Ao iniciar a aplicação, o menu principal oferece as opções numéricas para interação direta:
 
-* `1` — Gerenciar Condomínios
-* `2` — Gerenciar Edifícios
-* `3` — Gerenciar Apartamentos
-* `4` — Gerenciar Moradores
-* `0` — Sair
+1 — Gerenciar Condomínios
+
+2 — Gerenciar Edifícios
+
+3 — Gerenciar Apartamentos
+
+4 — Gerenciar Moradores
+
+0 — Sair

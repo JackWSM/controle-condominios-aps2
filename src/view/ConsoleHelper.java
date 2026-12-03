@@ -31,6 +31,65 @@ public class ConsoleHelper {
         return null;
     }
 
+    public Condominio buscarCondominioDoEdificio(Edificio edificio) {
+        for (Condominio c : condominios) {
+            if (c.getEdificios().contains(edificio)) return c;
+        }
+        return null;
+    }
+
+    public Edificio buscarEdificioDoApartamento(Apartamento apartamento) {
+        for (Condominio c : condominios) {
+            for (Edificio e : c.getEdificios()) {
+                if (e.getApartamentos().contains(apartamento)) return e;
+            }
+        }
+        return null;
+    }
+
+    public Apartamento buscarApartamentoDoMorador(Morador morador) {
+        for (Condominio c : condominios) {
+            for (Edificio e : c.getEdificios()) {
+                for (Apartamento a : e.getApartamentos()) {
+                    if (a.getMoradores().contains(morador)) return a;
+                }
+            }
+        }
+        return null;
+    }
+
+    public boolean existeMoradorComCpf(String cpf, Morador ignorar) {
+        String cpfNormalizado = cpf.replaceAll("\\D", "");
+        for (Condominio c : condominios) {
+            for (Edificio e : c.getEdificios()) {
+                for (Apartamento a : e.getApartamentos()) {
+                    for (Morador m : a.getMoradores()) {
+                        if (m != ignorar && m.getCpfNormalizado().equals(cpfNormalizado)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean existeMoradorComRg(String rg, Morador ignorar) {
+        String rgNormalizado = rg.replaceAll("\\D", "");
+        for (Condominio c : condominios) {
+            for (Edificio e : c.getEdificios()) {
+                for (Apartamento a : e.getApartamentos()) {
+                    for (Morador m : a.getMoradores()) {
+                        if (m != ignorar && m.getRgNormalizado().equals(rgNormalizado)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     public void exibirListaCondominios() {
         if (condominios.isEmpty()) {
             System.out.println("Não há condomínios cadastrados.");
@@ -146,6 +205,16 @@ public class ConsoleHelper {
         }
     }
 
+    public boolean lerSimNaoOpcional(String mensagem, boolean atual) {
+        while (true) {
+            String resp = lerTexto(mensagem + " [" + (atual ? "S" : "N") + "]: ");
+            if (resp.isEmpty()) return atual;
+            if (resp.equalsIgnoreCase("S")) return true;
+            if (resp.equalsIgnoreCase("N")) return false;
+            System.out.println("[ERRO] Digite S para Sim, N para Não ou pressione ENTER para manter.");
+        }
+    }
+
     public Sexo lerSexo() {
         while (true) {
             String s = lerTexto("Sexo (M/F): ").toUpperCase();
@@ -155,9 +224,23 @@ public class ConsoleHelper {
         }
     }
 
+    public Sexo lerSexoOpcional(Sexo atual) {
+        while (true) {
+            String s = lerTexto("Sexo (M/F) [" + atual + "]: ").toUpperCase();
+            if (s.isEmpty()) return atual;
+            if (s.equals("M")) return Sexo.M;
+            if (s.equals("F")) return Sexo.F;
+            System.out.println("[ERRO] Digite M, F ou pressione ENTER para manter.");
+        }
+    }
+
     public Status lerStatusOpcional(Status atual) {
-        String s = lerTexto("Status (ATIVO/INATIVO) [" + atual + "]: ").toUpperCase();
-        if (s.isEmpty()) return atual;
-        return Status.valueOf(s);
+        while (true) {
+            String s = lerTexto("Status (ATIVO/INATIVO) [" + atual + "]: ").toUpperCase();
+            if (s.isEmpty()) return atual;
+            if (s.equals("ATIVO")) return Status.ATIVO;
+            if (s.equals("INATIVO")) return Status.INATIVO;
+            System.out.println("[ERRO] Digite ATIVO, INATIVO ou pressione ENTER para manter.");
+        }
     }
 }

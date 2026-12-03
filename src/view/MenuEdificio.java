@@ -92,12 +92,13 @@ public class MenuEdificio {
         try {
             System.out.println("(Pressione ENTER para manter o valor atual)");
             String cores = console.lerTexto("Cores [" + e.getCores() + "]: ");
-            if (!cores.isEmpty()) e.setCores(cores);
-
             String andaresStr = console.lerTexto("Andares [" + e.getAndares() + "]: ");
-            if (!andaresStr.isEmpty()) e.setAndares(Integer.parseInt(andaresStr));
+            int novosAndares = andaresStr.isEmpty() ? e.getAndares() : Integer.parseInt(andaresStr);
+            Status novoStatus = console.lerStatusOpcional(e.getStatus());
 
-            e.setStatus(console.lerStatusOpcional(e.getStatus()));
+            e.setAndares(novosAndares);
+            if (!cores.isEmpty()) e.setCores(cores);
+            e.setStatus(novoStatus);
             System.out.println("[OK] Edifício atualizado com sucesso.");
         } catch (NumberFormatException ex) {
             System.out.println("[ERRO] Quantidade de andares inválida.");

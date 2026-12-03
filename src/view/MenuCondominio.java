@@ -74,15 +74,13 @@ public class MenuCondominio {
         try {
             System.out.println("(Pressione ENTER para manter o valor atual)");
             String nome = console.lerTexto("Nome [" + c.getNome() + "]: ");
-            if (!nome.isEmpty()) c.setNome(nome);
-
             String cidade = console.lerTexto("Cidade [" + c.getCidade() + "]: ");
-            if (!cidade.isEmpty()) c.setCidade(cidade);
-
             String bairro = console.lerTexto("Bairro [" + c.getBairro() + "]: ");
-            if (!bairro.isEmpty()) c.setBairro(bairro);
-
             Status status = console.lerStatusOpcional(c.getStatus());
+
+            if (!nome.isEmpty()) c.setNome(nome);
+            if (!cidade.isEmpty()) c.setCidade(cidade);
+            if (!bairro.isEmpty()) c.setBairro(bairro);
             c.setStatus(status);
 
             System.out.println("[OK] Condomínio atualizado com sucesso.");

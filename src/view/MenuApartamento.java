@@ -44,6 +44,11 @@ public class MenuApartamento {
     private void cadastrar(boolean luxo) {
         Edificio e = console.selecionarEdificio();
         if (e == null) return;
+        Condominio c = console.buscarCondominioDoEdificio(e);
+        if (c != null && c.getStatus() != Status.ATIVO) {
+            System.out.println("[ERRO] O condomínio selecionado está INATIVO. Selecione um condomínio e edifício ATIVOS.");
+            return;
+        }
         if (e.getStatus() != Status.ATIVO) {
             System.out.println("[ERRO] Selecione um edifício ATIVO para cadastrar apartamentos.");
             return;
@@ -80,8 +85,9 @@ public class MenuApartamento {
             for (Edificio e : c.getEdificios()) {
                 for (Apartamento a : e.getApartamentos()) {
                     encontrou = true;
-                    System.out.printf("Edifício %d | Apto nº %d (Andar %d) | Tipo: %s | Renda média: R$ %.2f | Status: %s%n",
-                            e.getNumeroIdentificacao(), a.getNumeroIdentificacao(), a.getAndar(),
+                    System.out.printf("Cond. %d | Edifício %d | Apto nº %d (Andar %d) | Tipo: %s | Renda média: R$ %.2f | Status: %s%n",
+                            c.getNumeroIdentificacao(), e.getNumeroIdentificacao(),
+                            a.getNumeroIdentificacao(), a.getAndar(),
                             a.getTipoApartamento(), a.calcularRendaMedia(), a.getStatus());
                 }
             }
@@ -126,23 +132,25 @@ public class MenuApartamento {
             if (a instanceof ApartamentoPadrao) {
                 ApartamentoPadrao p = (ApartamentoPadrao) a;
                 String armarios = console.lerTexto("Tipo de armários [" + p.getTipoArmarios() + "]: ");
-                if (!armarios.isEmpty()) p.setTipoArmarios(armarios);
-
                 String pisos = console.lerTexto("Tipo de pisos [" + p.getTipoPisos() + "]: ");
+                Status status = console.lerStatusOpcional(a.getStatus());
+
+                if (!armarios.isEmpty()) p.setTipoArmarios(armarios);
                 if (!pisos.isEmpty()) p.setTipoPisos(pisos);
+                a.setStatus(status);
             } else if (a instanceof ApartamentoLuxo) {
                 ApartamentoLuxo l = (ApartamentoLuxo) a;
                 String lum = console.lerTexto("Modelo de luminárias [" + l.getModeloLuminarias() + "]: ");
+                boolean geladeira = console.lerSimNaoOpcional("Tem geladeira embutida (S/N)", l.isTemGeladeira());
+                boolean fogao = console.lerSimNaoOpcional("Tem fogão embutido (S/N)", l.isTemFogao());
+                Status status = console.lerStatusOpcional(a.getStatus());
+
                 if (!lum.isEmpty()) l.setModeloLuminarias(lum);
-
-                String gel = console.lerTexto("Tem geladeira embutida (S/N) [" + (l.isTemGeladeira() ? "S" : "N") + "]: ");
-                if (!gel.isEmpty()) l.setTemGeladeira(gel.equalsIgnoreCase("S"));
-
-                String fog = console.lerTexto("Tem fogão embutido (S/N) [" + (l.isTemFogao() ? "S" : "N") + "]: ");
-                if (!fog.isEmpty()) l.setTemFogao(fog.equalsIgnoreCase("S"));
+                l.setTemGeladeira(geladeira);
+                l.setTemFogao(fogao);
+                a.setStatus(status);
             }
 
-            a.setStatus(console.lerStatusOpcional(a.getStatus()));
             System.out.println("[OK] Apartamento atualizado com sucesso.");
         } catch (IllegalArgumentException ex) {
             System.out.println("[ERRO] " + ex.getMessage());

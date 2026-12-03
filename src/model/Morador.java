@@ -83,18 +83,15 @@ public class Morador {
     }
 
     private static void validarRenda(double rendaMensal) {
-        if (rendaMensal < 0) {
-            throw new IllegalArgumentException("Renda mensal não pode ser negativa: " + rendaMensal);
+        if (Double.isNaN(rendaMensal) || Double.isInfinite(rendaMensal) || rendaMensal < 0) {
+            throw new IllegalArgumentException("Renda mensal não pode ser negativa ou inválida: " + rendaMensal);
         }
     }
 
-    // ----- método auxiliar opcional (útil para exibição da idade no UC09) -----
     public int getIdadeCalculada() {
         LocalDate nascimento = LocalDate.parse(this.dataNascimento, FORMATO_DATA);
         return Period.between(nascimento, LocalDate.now()).getYears();
     }
-
-    // ----- validação nos setters -----
 
     public String getNome() { return nome; }
     public void setNome(String nome) { validarNome(nome); this.nome = nome.trim(); }
@@ -109,6 +106,7 @@ public class Morador {
     public void setSexo(Sexo sexo) { validarSexo(sexo); this.sexo = sexo; }
 
     public String getDataNascimento() { return dataNascimento; }
+
     public void setDataNascimento(String dataNascimento) {
         validarDataNascimento(dataNascimento);
         this.dataNascimento = dataNascimento.trim();
@@ -118,11 +116,20 @@ public class Morador {
     public void setRendaMensal(double rendaMensal) { validarRenda(rendaMensal); this.rendaMensal = rendaMensal; }
 
     public Status getStatus() { return status; }
-    public void setStatus(Status status) { this.status = status; }
 
-    // ---- Somente dígitos no CPF -----
+    public void setStatus(Status status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status não pode ser nulo.");
+        }
+        this.status = status;
+    }
+
     public String getCpfNormalizado() {
         return cpf.replaceAll("\\D", "");
+    }
+
+    public String getRgNormalizado() {
+        return rg.replaceAll("\\D", "");
     }
 
     @Override

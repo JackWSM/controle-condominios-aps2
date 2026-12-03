@@ -11,8 +11,16 @@ public class ApartamentoPadrao extends Apartamento {
             String tipoArmarios,
             String tipoPisos) {
         super(numeroIdentificacao, andar, idEdificio);
-        this.tipoArmarios = tipoArmarios;
-        this.tipoPisos = tipoPisos;
+        validarTexto(tipoArmarios, "Tipo de armários");
+        validarTexto(tipoPisos, "Tipo de pisos");
+        this.tipoArmarios = tipoArmarios.trim();
+        this.tipoPisos = tipoPisos.trim();
+    }
+
+    private static void validarTexto(String valor, String campo) {
+        if (valor == null || valor.trim().isEmpty()) {
+            throw new IllegalArgumentException(campo + " não pode ser vazio.");
+        }
     }
 
     @Override
@@ -25,7 +33,8 @@ public class ApartamentoPadrao extends Apartamento {
     }
 
     public void setTipoArmarios(String tipoArmarios) {
-        this.tipoArmarios = tipoArmarios;
+        validarTexto(tipoArmarios, "Tipo de armários");
+        this.tipoArmarios = tipoArmarios.trim();
     }
 
     public String getTipoPisos() {
@@ -33,6 +42,7 @@ public class ApartamentoPadrao extends Apartamento {
     }
 
     public void setTipoPisos(String tipoPisos) {
-        this.tipoPisos = tipoPisos;
+        validarTexto(tipoPisos, "Tipo de pisos");
+        this.tipoPisos = tipoPisos.trim();
     }
 }

@@ -1,0 +1,1577 @@
+﻿===== C:\Users\Jackson\controle-condominios\README.md =====
+# Controle de CondomÃ­nios
+
+AplicaÃ§Ã£o em Java para gerenciamento de condomÃ­nios, edifÃ­cios, apartamentos (padrÃ£o e luxo) e moradores, executada via terminal com armazenamento em memÃ³ria.
+
+Projeto desenvolvido como Atividade Avaliativa N2 da disciplina de **AnÃ¡lise e Projeto de Sistemas II** do curso de **Tecnologia em AnÃ¡lise e Desenvolvimento de Sistemas (ADS)** â€” **IFRS Campus Feliz (2026)**.
+
+## Integrantes
+
+- Engels Eduardo Cenci
+- Jackson Willian dos Santos de Mello
+
+**Professor:** Franck Joy de Almeida
+
+---
+
+## Funcionalidades
+
+- **CondomÃ­nios:** cadastrar, listar, visualizar detalhes (com edifÃ­cios vinculados) e editar dados e status (`ATIVO`/`INATIVO`).
+- **EdifÃ­cios:** cadastrar vinculados a um condomÃ­nio ativo, listar, visualizar (com apartamentos vinculados) e editar cores, quantidade de andares e status.
+- **Apartamentos:** cadastrar nos tipos **PadrÃ£o** (armÃ¡rios e pisos) e **Luxo** (modelo de luminÃ¡rias, geladeira e fogÃ£o embutidos), listar, visualizar e editar.
+- **Moradores:** cadastrar vinculados a um apartamento ativo, listar, visualizar (com idade calculada automaticamente) e editar dados, renda mensal e status.
+- **Dados de demonstraÃ§Ã£o:** o sistema inicia com um condomÃ­nio, um edifÃ­cio, dois apartamentos (padrÃ£o e luxo) e dois moradores prÃ©-carregados em memÃ³ria para facilitar testes e apresentaÃ§Ã£o.
+
+---
+
+## Regras de NegÃ³cio e ValidaÃ§Ãµes
+
+- **CondomÃ­nio:** nÃºmero de identificaÃ§Ã£o positivo e Ãºnico; nome, cidade e bairro obrigatÃ³rios.
+- **EdifÃ­cio:** nÃºmero de identificaÃ§Ã£o positivo e Ãºnico dentro do condomÃ­nio; cores obrigatÃ³rias e quantidade de andares positiva (nÃ£o podendo ser reduzida abaixo do maior andar jÃ¡ ocupado por apartamentos).
+- **Apartamento:** identificaÃ§Ã£o Ãºnica por combinaÃ§Ã£o `nÃºmero-andar` dentro do edifÃ­cio; o andar nÃ£o pode ser negativo nem exceder o total de andares do edifÃ­cio; atributos especÃ­ficos obrigatÃ³rios.
+- **Morador:** CPF (11 dÃ­gitos) e RG (mÃ­nimo 5 dÃ­gitos) Ãºnicos no sistema; data de nascimento vÃ¡lida no formato `dd/MM/yyyy` (nÃ£o futura); renda mensal nÃ£o negativa.
+- **Renda MÃ©dia:** calculada dinamicamente no apartamento considerando apenas moradores com status `ATIVO`.
+
+---
+
+## Arquitetura e PadrÃ£o de Projeto
+
+O sistema utiliza ProgramaÃ§Ã£o Orientada a Objetos com separaÃ§Ã£o em pacotes e aplica o padrÃ£o criacional **Factory Method** para encapsular a instanciaÃ§Ã£o de diferentes tipos de apartamentos (`ApartamentoPadrao` e `ApartamentoLuxo`) a partir da abstraÃ§Ã£o comum `Apartamento`.
+
+```text
+controle-condominios/
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ Main.java
+â”‚   â”œâ”€â”€ factory/
+â”‚   â”‚   â”œâ”€â”€ FabricaApartamento.java
+â”‚   â”‚   â”œâ”€â”€ FabricaApartamentoLuxo.java
+â”‚   â”‚   â””â”€â”€ FabricaApartamentoPadrao.java
+â”‚   â”œâ”€â”€ model/
+â”‚   â”‚   â”œâ”€â”€ Apartamento.java
+â”‚   â”‚   â”œâ”€â”€ ApartamentoLuxo.java
+â”‚   â”‚   â”œâ”€â”€ ApartamentoPadrao.java
+â”‚   â”‚   â”œâ”€â”€ Condominio.java
+â”‚   â”‚   â”œâ”€â”€ Edificio.java
+â”‚   â”‚   â”œâ”€â”€ Morador.java
+â”‚   â”‚   â”œâ”€â”€ Sexo.java
+â”‚   â”‚   â””â”€â”€ Status.java
+â”‚   â””â”€â”€ view/
+â”‚       â”œâ”€â”€ ConsoleHelper.java
+â”‚       â”œâ”€â”€ MenuApartamento.java
+â”‚       â”œâ”€â”€ MenuCondominio.java
+â”‚       â”œâ”€â”€ MenuEdificio.java
+â”‚       â”œâ”€â”€ MenuMorador.java
+â”‚       â””â”€â”€ MenuTerminal.java
+â”œâ”€â”€ README.md
+â””â”€â”€ .gitignore
+
+PrÃ©-requisitos
+Java JDK (versÃ£o 17 ou superior; desenvolvido com JDK 21)
+
+Como Compilar e Executar
+Na raiz do projeto, execute:
+
+Windows (PowerShell / CMD)
+PowerShell
+javac -encoding UTF-8 -d bin src\model\*.java src\factory\*.java src\view\*.java src\Main.java
+java -cp bin Main
+Linux / macOS
+Bash
+javac -encoding UTF-8 -d bin src/model/*.java src/factory/*.java src/view/*.java src/Main.java
+java -cp bin Main
+NavegaÃ§Ã£o no Terminal
+Ao iniciar a aplicaÃ§Ã£o, o menu principal oferece as opÃ§Ãµes numÃ©ricas para interaÃ§Ã£o direta:
+
+1 â€” Gerenciar CondomÃ­nios
+
+2 â€” Gerenciar EdifÃ­cios
+
+3 â€” Gerenciar Apartamentos
+
+4 â€” Gerenciar Moradores
+
+0 â€” Sair
+===== C:\Users\Jackson\controle-condominios\src\Main.java =====
+import view.MenuTerminal;
+
+public class Main {
+    public static void main(String[] args) {
+        MenuTerminal menu = new MenuTerminal();
+        menu.iniciar();
+    }
+}
+===== C:\Users\Jackson\controle-condominios\src\factory\FabricaApartamento.java =====
+package factory;
+
+import model.Apartamento;
+
+public abstract class FabricaApartamento {
+    public abstract Apartamento criarApartamento(int numeroIdentificacao, int andar, int idEdificio);
+}
+===== C:\Users\Jackson\controle-condominios\src\factory\FabricaApartamentoLuxo.java =====
+package factory;
+
+import model.Apartamento;
+import model.ApartamentoLuxo;
+
+public class FabricaApartamentoLuxo extends FabricaApartamento {
+    private final String modeloLuminarias;
+    private final boolean temGeladeira;
+    private final boolean temFogao;
+
+    public FabricaApartamentoLuxo(String modeloLuminarias, boolean temGeladeira, boolean temFogao) {
+        this.modeloLuminarias = modeloLuminarias;
+        this.temGeladeira = temGeladeira;
+        this.temFogao = temFogao;
+    }
+
+    @Override
+    public Apartamento criarApartamento(int numeroIdentificacao, int andar, int idEdificio) {
+        return new ApartamentoLuxo(
+                numeroIdentificacao,
+                andar,
+                idEdificio,
+                modeloLuminarias,
+                temGeladeira,
+                temFogao);
+    }
+}
+===== C:\Users\Jackson\controle-condominios\src\factory\FabricaApartamentoPadrao.java =====
+package factory;
+
+import model.Apartamento;
+import model.ApartamentoPadrao;
+
+public class FabricaApartamentoPadrao extends FabricaApartamento {
+    private final String tipoArmarios;
+    private final String tipoPisos;
+
+    public FabricaApartamentoPadrao(String tipoArmarios, String tipoPisos) {
+        this.tipoArmarios = tipoArmarios;
+        this.tipoPisos = tipoPisos;
+    }
+
+    @Override
+    public Apartamento criarApartamento(int numeroIdentificacao, int andar, int idEdificio) {
+        return new ApartamentoPadrao(
+                numeroIdentificacao,
+                andar,
+                idEdificio,
+                tipoArmarios,
+                tipoPisos);
+    }
+}
+===== C:\Users\Jackson\controle-condominios\src\model\Apartamento.java =====
+package model;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public abstract class Apartamento {
+    private int numeroIdentificacao;
+    private int andar;
+    private int idEdificio;
+    private Status status;
+    private List<Morador> moradores;
+
+    public Apartamento(int numeroIdentificacao, int andar, int idEdificio) {
+        if (numeroIdentificacao <= 0) {
+            throw new IllegalArgumentException("NÃºmero do apartamento deve ser positivo: " + numeroIdentificacao);
+        }
+        if (andar < 0) {
+            throw new IllegalArgumentException("Andar nÃ£o pode ser negativo: " + andar);
+        }
+        if (idEdificio <= 0) {
+            throw new IllegalArgumentException("ID do edifÃ­cio deve ser positivo: " + idEdificio);
+        }
+        this.numeroIdentificacao = numeroIdentificacao;
+        this.andar = andar;
+        this.idEdificio = idEdificio;
+        this.status = Status.ATIVO;
+        this.moradores = new ArrayList<>();
+    }
+
+    /**
+     * IdentificaÃ§Ã£o Ãºnica do apartamento dentro do edifÃ­cio (combinaÃ§Ã£o nÃºmero-andar).
+     */
+    public String getChaveIdentificacao() {
+        return numeroIdentificacao + "-" + andar;
+    }
+
+    /**
+     * Adiciona morador apenas se nÃ£o houver duplicidade de CPF ou RG no apartamento.
+     */
+    public void adicionarMorador(Morador morador) {
+        if (morador == null) {
+            throw new IllegalArgumentException("Morador nÃ£o pode ser nulo.");
+        }
+        for (Morador existente : moradores) {
+            if (existente.getCpfNormalizado().equals(morador.getCpfNormalizado())) {
+                throw new IllegalArgumentException(
+                        "JÃ¡ existe morador com o CPF " + morador.getCpf() + " neste apartamento.");
+            }
+            if (existente.getRgNormalizado().equals(morador.getRgNormalizado())) {
+                throw new IllegalArgumentException(
+                        "JÃ¡ existe morador com o RG " + morador.getRg() + " neste apartamento.");
+            }
+        }
+        this.moradores.add(morador);
+    }
+
+    /**
+     * Renda mÃ©dia considerando apenas moradores com status ATIVO.
+     */
+    public double calcularRendaMedia() {
+        double soma = 0.0;
+        int count = 0;
+        for (Morador m : moradores) {
+            if (m.getStatus() == Status.ATIVO) {
+                soma += m.getRendaMensal();
+                count++;
+            }
+        }
+        return count == 0 ? 0.0 : soma / count;
+    }
+
+    public abstract String getTipoApartamento();
+
+    public int getNumeroIdentificacao() { return numeroIdentificacao; }
+
+    public void setNumeroIdentificacao(int numeroIdentificacao) {
+        if (numeroIdentificacao <= 0) {
+            throw new IllegalArgumentException("NÃºmero do apartamento deve ser positivo: " + numeroIdentificacao);
+        }
+        this.numeroIdentificacao = numeroIdentificacao;
+    }
+
+    public int getAndar() { return andar; }
+
+    public void setAndar(int andar) {
+        if (andar < 0) {
+            throw new IllegalArgumentException("Andar nÃ£o pode ser negativo: " + andar);
+        }
+        this.andar = andar;
+    }
+
+    public int getIdEdificio() { return idEdificio; }
+
+    public void setIdEdificio(int idEdificio) {
+        if (idEdificio <= 0) {
+            throw new IllegalArgumentException("ID do edifÃ­cio deve ser positivo: " + idEdificio);
+        }
+        this.idEdificio = idEdificio;
+    }
+
+    public Status getStatus() { return status; }
+
+    public void setStatus(Status status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status nÃ£o pode ser nulo.");
+        }
+        this.status = status;
+    }
+
+    public List<Morador> getMoradores() {
+        return Collections.unmodifiableList(moradores);
+    }
+}
+===== C:\Users\Jackson\controle-condominios\src\model\ApartamentoLuxo.java =====
+package model;
+
+public class ApartamentoLuxo extends Apartamento {
+    private String modeloLuminarias;
+    private boolean temGeladeira;
+    private boolean temFogao;
+
+    public ApartamentoLuxo(
+            int numeroIdentificacao,
+            int andar,
+            int idEdificio,
+            String modeloLuminarias,
+            boolean temGeladeira,
+            boolean temFogao) {
+        super(numeroIdentificacao, andar, idEdificio);
+        validarModeloLuminarias(modeloLuminarias);
+        this.modeloLuminarias = modeloLuminarias.trim();
+        this.temGeladeira = temGeladeira;
+        this.temFogao = temFogao;
+    }
+
+    private static void validarModeloLuminarias(String modeloLuminarias) {
+        if (modeloLuminarias == null || modeloLuminarias.trim().isEmpty()) {
+            throw new IllegalArgumentException("Modelo de luminÃ¡rias nÃ£o pode ser vazio.");
+        }
+    }
+
+    @Override
+    public String getTipoApartamento() {
+        return "Luxo";
+    }
+
+    public String getModeloLuminarias() {
+        return modeloLuminarias;
+    }
+
+    public void setModeloLuminarias(String modeloLuminarias) {
+        validarModeloLuminarias(modeloLuminarias);
+        this.modeloLuminarias = modeloLuminarias.trim();
+    }
+
+    public boolean isTemGeladeira() {
+        return temGeladeira;
+    }
+
+    public void setTemGeladeira(boolean temGeladeira) {
+        this.temGeladeira = temGeladeira;
+    }
+
+    public boolean isTemFogao() {
+        return temFogao;
+    }
+
+    public void setTemFogao(boolean temFogao) {
+        this.temFogao = temFogao;
+    }
+}
+===== C:\Users\Jackson\controle-condominios\src\model\ApartamentoPadrao.java =====
+package model;
+
+public class ApartamentoPadrao extends Apartamento {
+    private String tipoArmarios;
+    private String tipoPisos;
+
+    public ApartamentoPadrao(
+            int numeroIdentificacao,
+            int andar,
+            int idEdificio,
+            String tipoArmarios,
+            String tipoPisos) {
+        super(numeroIdentificacao, andar, idEdificio);
+        validarTexto(tipoArmarios, "Tipo de armÃ¡rios");
+        validarTexto(tipoPisos, "Tipo de pisos");
+        this.tipoArmarios = tipoArmarios.trim();
+        this.tipoPisos = tipoPisos.trim();
+    }
+
+    private static void validarTexto(String valor, String campo) {
+        if (valor == null || valor.trim().isEmpty()) {
+            throw new IllegalArgumentException(campo + " nÃ£o pode ser vazio.");
+        }
+    }
+
+    @Override
+    public String getTipoApartamento() {
+        return "PadrÃ£o";
+    }
+
+    public String getTipoArmarios() {
+        return tipoArmarios;
+    }
+
+    public void setTipoArmarios(String tipoArmarios) {
+        validarTexto(tipoArmarios, "Tipo de armÃ¡rios");
+        this.tipoArmarios = tipoArmarios.trim();
+    }
+
+    public String getTipoPisos() {
+        return tipoPisos;
+    }
+
+    public void setTipoPisos(String tipoPisos) {
+        validarTexto(tipoPisos, "Tipo de pisos");
+        this.tipoPisos = tipoPisos.trim();
+    }
+}
+===== C:\Users\Jackson\controle-condominios\src\model\Condominio.java =====
+package model;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class Condominio {
+    private int numeroIdentificacao;
+    private String nome;
+    private String cidade;
+    private String bairro;
+    private Status status;
+    private List<Edificio> edificios;
+
+    public Condominio(int numeroIdentificacao, String nome, String cidade, String bairro) {
+        if (numeroIdentificacao <= 0) {
+            throw new IllegalArgumentException("NÃºmero do condomÃ­nio deve ser positivo: " + numeroIdentificacao);
+        }
+        validarTexto(nome, "Nome do condomÃ­nio");
+        validarTexto(cidade, "Cidade");
+        validarTexto(bairro, "Bairro");
+        this.numeroIdentificacao = numeroIdentificacao;
+        this.nome = nome.trim();
+        this.cidade = cidade.trim();
+        this.bairro = bairro.trim();
+        this.status = Status.ATIVO;
+        this.edificios = new ArrayList<>();
+    }
+
+    private static void validarTexto(String valor, String campo) {
+        if (valor == null || valor.trim().isEmpty()) {
+            throw new IllegalArgumentException(campo + " nÃ£o pode ser vazio.");
+        }
+    }
+
+    /**
+     * Adiciona um edifÃ­cio ao condomÃ­nio, impedindo duplicidade de nÃºmero de identificaÃ§Ã£o.
+     */
+    public void adicionarEdificio(Edificio edificio) {
+        if (edificio == null) {
+            throw new IllegalArgumentException("EdifÃ­cio nÃ£o pode ser nulo.");
+        }
+        for (Edificio existente : edificios) {
+            if (existente.getNumeroIdentificacao() == edificio.getNumeroIdentificacao()) {
+                throw new IllegalArgumentException(
+                        "JÃ¡ existe edifÃ­cio com nÃºmero " + edificio.getNumeroIdentificacao()
+                                + " neste condomÃ­nio.");
+            }
+        }
+        this.edificios.add(edificio);
+    }
+
+    public int getNumeroIdentificacao() { return numeroIdentificacao; }
+
+    public void setNumeroIdentificacao(int numeroIdentificacao) {
+        if (numeroIdentificacao <= 0) {
+            throw new IllegalArgumentException("NÃºmero do condomÃ­nio deve ser positivo: " + numeroIdentificacao);
+        }
+        this.numeroIdentificacao = numeroIdentificacao;
+    }
+
+    public String getNome() { return nome; }
+    public void setNome(String nome) { validarTexto(nome, "Nome do condomÃ­nio"); this.nome = nome.trim(); }
+
+    public String getCidade() { return cidade; }
+    public void setCidade(String cidade) { validarTexto(cidade, "Cidade"); this.cidade = cidade.trim(); }
+
+    public String getBairro() { return bairro; }
+    public void setBairro(String bairro) { validarTexto(bairro, "Bairro"); this.bairro = bairro.trim(); }
+
+    public Status getStatus() { return status; }
+
+    public void setStatus(Status status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status nÃ£o pode ser nulo.");
+        }
+        this.status = status;
+    }
+
+    public List<Edificio> getEdificios() {
+        return Collections.unmodifiableList(edificios);
+    }
+}
+===== C:\Users\Jackson\controle-condominios\src\model\Edificio.java =====
+package model;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class Edificio {
+    private int numeroIdentificacao;
+    private int idCondominio;
+    private String cores;
+    private int andares;
+    private Status status;
+    private List<Apartamento> apartamentos;
+
+    public Edificio(int numeroIdentificacao, int idCondominio, String cores, int andares) {
+        if (numeroIdentificacao <= 0) {
+            throw new IllegalArgumentException("NÃºmero do edifÃ­cio deve ser positivo: " + numeroIdentificacao);
+        }
+        if (idCondominio <= 0) {
+            throw new IllegalArgumentException("ID do condomÃ­nio deve ser positivo: " + idCondominio);
+        }
+        if (andares <= 0) {
+            throw new IllegalArgumentException("Quantidade de andares deve ser positiva: " + andares);
+        }
+        if (cores == null || cores.trim().isEmpty()) {
+            throw new IllegalArgumentException("Cores do edifÃ­cio nÃ£o podem ser vazias.");
+        }
+        this.numeroIdentificacao = numeroIdentificacao;
+        this.idCondominio = idCondominio;
+        this.cores = cores.trim();
+        this.andares = andares;
+        this.status = Status.ATIVO;
+        this.apartamentos = new ArrayList<>();
+    }
+
+    /**
+     * Adiciona um apartamento validando unicidade de nÃºmero+andar e limite de andares do edifÃ­cio.
+     */
+    public void adicionarApartamento(Apartamento apartamento) {
+        if (apartamento == null) {
+            throw new IllegalArgumentException("Apartamento nÃ£o pode ser nulo.");
+        }
+        for (Apartamento existente : apartamentos) {
+            if (existente.getChaveIdentificacao().equals(apartamento.getChaveIdentificacao())) {
+                throw new IllegalArgumentException(
+                        "JÃ¡ existe apartamento nÂº " + apartamento.getNumeroIdentificacao()
+                                + " no andar " + apartamento.getAndar() + " neste edifÃ­cio.");
+            }
+        }
+        if (apartamento.getAndar() > andares) {
+            throw new IllegalArgumentException(
+                    "Andar " + apartamento.getAndar() + " excede os " + andares + " andares do edifÃ­cio.");
+        }
+        this.apartamentos.add(apartamento);
+    }
+
+    public int getNumeroIdentificacao() { return numeroIdentificacao; }
+
+    public void setNumeroIdentificacao(int numeroIdentificacao) {
+        if (numeroIdentificacao <= 0) {
+            throw new IllegalArgumentException("NÃºmero do edifÃ­cio deve ser positivo: " + numeroIdentificacao);
+        }
+        this.numeroIdentificacao = numeroIdentificacao;
+    }
+
+    public int getIdCondominio() { return idCondominio; }
+
+    public void setIdCondominio(int idCondominio) {
+        if (idCondominio <= 0) {
+            throw new IllegalArgumentException("ID do condomÃ­nio deve ser positivo: " + idCondominio);
+        }
+        this.idCondominio = idCondominio;
+    }
+
+    public String getCores() { return cores; }
+
+    public void setCores(String cores) {
+        if (cores == null || cores.trim().isEmpty()) {
+            throw new IllegalArgumentException("Cores do edifÃ­cio nÃ£o podem ser vazias.");
+        }
+        this.cores = cores.trim();
+    }
+
+    public int getAndares() { return andares; }
+
+    public void setAndares(int andares) {
+        if (andares <= 0) {
+            throw new IllegalArgumentException("Quantidade de andares deve ser positiva: " + andares);
+        }
+        int maiorAndarOcupado = 0;
+        for (Apartamento a : apartamentos) {
+            if (a.getAndar() > maiorAndarOcupado) {
+                maiorAndarOcupado = a.getAndar();
+            }
+        }
+        if (andares < maiorAndarOcupado) {
+            throw new IllegalArgumentException(
+                    "NÃ£o Ã© possÃ­vel reduzir para " + andares
+                            + " andares: jÃ¡ existe apartamento cadastrado no andar " + maiorAndarOcupado + ".");
+        }
+        this.andares = andares;
+    }
+
+    public Status getStatus() { return status; }
+
+    public void setStatus(Status status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status nÃ£o pode ser nulo.");
+        }
+        this.status = status;
+    }
+
+    public List<Apartamento> getApartamentos() {
+        return Collections.unmodifiableList(apartamentos);
+    }
+}
+===== C:\Users\Jackson\controle-condominios\src\model\Morador.java =====
+package model;
+
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+
+public class Morador {
+    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter
+            .ofPattern("dd/MM/uuuu")
+            .withResolverStyle(ResolverStyle.STRICT);
+
+    private String nome;
+    private String cpf;
+    private String rg;
+    private Sexo sexo;
+    private String dataNascimento;
+    private double rendaMensal;
+    private Status status;
+
+    public Morador(String nome, String cpf, String rg, Sexo sexo, String dataNascimento, double rendaMensal) {
+        validarNome(nome);
+        validarCpf(cpf);
+        validarRg(rg);
+        validarSexo(sexo);
+        validarDataNascimento(dataNascimento);
+        validarRenda(rendaMensal);
+
+        this.nome = nome.trim();
+        this.cpf = cpf.trim();
+        this.rg = rg.trim();
+        this.sexo = sexo;
+        this.dataNascimento = dataNascimento.trim();
+        this.rendaMensal = rendaMensal;
+        this.status = Status.ATIVO;
+    }
+
+    private static void validarNome(String nome) {
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nome do morador nÃ£o pode ser vazio.");
+        }
+    }
+
+    private static void validarCpf(String cpf) {
+        if (cpf == null || cpf.trim().isEmpty()) {
+            throw new IllegalArgumentException("CPF nÃ£o pode ser vazio.");
+        }
+        String digitos = cpf.replaceAll("\\D", "");
+        if (digitos.length() != 11) {
+            throw new IllegalArgumentException("CPF deve conter 11 dÃ­gitos: " + cpf);
+        }
+    }
+
+    private static void validarRg(String rg) {
+        if (rg == null || rg.trim().isEmpty()) {
+            throw new IllegalArgumentException("RG nÃ£o pode ser vazio.");
+        }
+        String digitos = rg.replaceAll("\\D", "");
+        if (digitos.length() < 5) {
+            throw new IllegalArgumentException("RG invÃ¡lido (mÃ­nimo 5 dÃ­gitos): " + rg);
+        }
+    }
+
+    private static void validarSexo(Sexo sexo) {
+        if (sexo == null) {
+            throw new IllegalArgumentException("Sexo nÃ£o pode ser nulo.");
+        }
+    }
+
+    private static void validarDataNascimento(String dataNascimento) {
+        if (dataNascimento == null || dataNascimento.trim().isEmpty()) {
+            throw new IllegalArgumentException("Data de nascimento nÃ£o pode ser vazia.");
+        }
+        try {
+            LocalDate data = LocalDate.parse(dataNascimento.trim(), FORMATO_DATA);
+            if (data.isAfter(LocalDate.now())) {
+                throw new IllegalArgumentException("Data de nascimento nÃ£o pode ser futura: " + dataNascimento);
+            }
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Data de nascimento invÃ¡lida (use uma data real no formato dd/MM/yyyy): " + dataNascimento);
+        }
+    }
+
+    private static void validarRenda(double rendaMensal) {
+        if (Double.isNaN(rendaMensal) || Double.isInfinite(rendaMensal) || rendaMensal < 0) {
+            throw new IllegalArgumentException("Renda mensal nÃ£o pode ser negativa ou invÃ¡lida: " + rendaMensal);
+        }
+    }
+
+    public int getIdadeCalculada() {
+        LocalDate nascimento = LocalDate.parse(this.dataNascimento, FORMATO_DATA);
+        return Period.between(nascimento, LocalDate.now()).getYears();
+    }
+
+    public String getNome() { return nome; }
+    public void setNome(String nome) { validarNome(nome); this.nome = nome.trim(); }
+
+    public String getCpf() { return cpf; }
+    public void setCpf(String cpf) { validarCpf(cpf); this.cpf = cpf.trim(); }
+
+    public String getRg() { return rg; }
+    public void setRg(String rg) { validarRg(rg); this.rg = rg.trim(); }
+
+    public Sexo getSexo() { return sexo; }
+    public void setSexo(Sexo sexo) { validarSexo(sexo); this.sexo = sexo; }
+
+    public String getDataNascimento() { return dataNascimento; }
+
+    public void setDataNascimento(String dataNascimento) {
+        validarDataNascimento(dataNascimento);
+        this.dataNascimento = dataNascimento.trim();
+    }
+
+    public double getRendaMensal() { return rendaMensal; }
+    public void setRendaMensal(double rendaMensal) { validarRenda(rendaMensal); this.rendaMensal = rendaMensal; }
+
+    public Status getStatus() { return status; }
+
+    public void setStatus(Status status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status nÃ£o pode ser nulo.");
+        }
+        this.status = status;
+    }
+
+    public String getCpfNormalizado() {
+        return cpf.replaceAll("\\D", "");
+    }
+
+    public String getRgNormalizado() {
+        return rg.replaceAll("\\D", "");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Morador)) return false;
+        Morador outro = (Morador) o;
+        return getCpfNormalizado().equals(outro.getCpfNormalizado());
+    }
+
+    @Override
+    public int hashCode() {
+        return getCpfNormalizado().hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "Morador{" + nome + ", cpf=" + cpf + ", dataNascimento=" + dataNascimento + ", renda=" + rendaMensal + ", status=" + status + "}";
+    }
+}
+===== C:\Users\Jackson\controle-condominios\src\model\Sexo.java =====
+package model;
+
+public enum Sexo {
+    M,
+    F
+}
+===== C:\Users\Jackson\controle-condominios\src\model\Status.java =====
+package model;
+
+public enum Status {
+    ATIVO,
+    INATIVO
+}
+===== C:\Users\Jackson\controle-condominios\src\view\ConsoleHelper.java =====
+package view;
+
+import java.util.List;
+import java.util.Scanner;
+import model.Apartamento;
+import model.Condominio;
+import model.Edificio;
+import model.Morador;
+import model.Sexo;
+import model.Status;
+
+public class ConsoleHelper {
+    private final Scanner scanner;
+    private final List<Condominio> condominios;
+
+    public ConsoleHelper(Scanner scanner, List<Condominio> condominios) {
+        this.scanner = scanner;
+        this.condominios = condominios;
+    }
+
+    public List<Condominio> getCondominios() {
+        return condominios;
+    }
+
+    // ==================== BUSCA E SELEÃ‡ÃƒO ====================
+
+    public Condominio buscarCondominioPorNumero(int numero) {
+        for (Condominio c : condominios) {
+            if (c.getNumeroIdentificacao() == numero) return c;
+        }
+        return null;
+    }
+
+    public Condominio buscarCondominioDoEdificio(Edificio edificio) {
+        for (Condominio c : condominios) {
+            if (c.getEdificios().contains(edificio)) return c;
+        }
+        return null;
+    }
+
+    public Edificio buscarEdificioDoApartamento(Apartamento apartamento) {
+        for (Condominio c : condominios) {
+            for (Edificio e : c.getEdificios()) {
+                if (e.getApartamentos().contains(apartamento)) return e;
+            }
+        }
+        return null;
+    }
+
+    public Apartamento buscarApartamentoDoMorador(Morador morador) {
+        for (Condominio c : condominios) {
+            for (Edificio e : c.getEdificios()) {
+                for (Apartamento a : e.getApartamentos()) {
+                    if (a.getMoradores().contains(morador)) return a;
+                }
+            }
+        }
+        return null;
+    }
+
+    public boolean existeMoradorComCpf(String cpf, Morador ignorar) {
+        String cpfNormalizado = cpf.replaceAll("\\D", "");
+        for (Condominio c : condominios) {
+            for (Edificio e : c.getEdificios()) {
+                for (Apartamento a : e.getApartamentos()) {
+                    for (Morador m : a.getMoradores()) {
+                        if (m != ignorar && m.getCpfNormalizado().equals(cpfNormalizado)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean existeMoradorComRg(String rg, Morador ignorar) {
+        String rgNormalizado = rg.replaceAll("\\D", "");
+        for (Condominio c : condominios) {
+            for (Edificio e : c.getEdificios()) {
+                for (Apartamento a : e.getApartamentos()) {
+                    for (Morador m : a.getMoradores()) {
+                        if (m != ignorar && m.getRgNormalizado().equals(rgNormalizado)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public void exibirListaCondominios() {
+        if (condominios.isEmpty()) {
+            System.out.println("NÃ£o hÃ¡ condomÃ­nios cadastrados.");
+            return;
+        }
+        System.out.println("\nLista de CondomÃ­nios:");
+        for (Condominio c : condominios) {
+            System.out.printf("NÂº %d | Nome: %s | Status: %s | EdifÃ­cios: %d%n",
+                    c.getNumeroIdentificacao(), c.getNome(), c.getStatus(), c.getEdificios().size());
+        }
+    }
+
+    public Condominio selecionarCondominio() {
+        exibirListaCondominios();
+        if (condominios.isEmpty()) return null;
+        int numero = lerInt("Digite o nÃºmero do condomÃ­nio: ");
+        Condominio c = buscarCondominioPorNumero(numero);
+        if (c == null) System.out.println("[ERRO] CondomÃ­nio nÃ£o encontrado.");
+        return c;
+    }
+
+    public Edificio selecionarEdificio() {
+        Condominio c = selecionarCondominio();
+        if (c == null) return null;
+        if (c.getEdificios().isEmpty()) {
+            System.out.println("Este condomÃ­nio nÃ£o possui edifÃ­cios cadastrados.");
+            return null;
+        }
+        for (Edificio e : c.getEdificios()) {
+            System.out.printf("EdifÃ­cio nÂº %d | Andares: %d | Status: %s%n",
+                    e.getNumeroIdentificacao(), e.getAndares(), e.getStatus());
+        }
+        int numero = lerInt("Digite o nÃºmero do edifÃ­cio: ");
+        for (Edificio e : c.getEdificios()) {
+            if (e.getNumeroIdentificacao() == numero) return e;
+        }
+        System.out.println("[ERRO] EdifÃ­cio nÃ£o encontrado.");
+        return null;
+    }
+
+    public Apartamento selecionarApartamento() {
+        Edificio e = selecionarEdificio();
+        if (e == null) return null;
+        if (e.getApartamentos().isEmpty()) {
+            System.out.println("Este edifÃ­cio nÃ£o possui apartamentos cadastrados.");
+            return null;
+        }
+        for (Apartamento a : e.getApartamentos()) {
+            System.out.printf("Apto nÂº %d | Andar: %d | Tipo: %s | Status: %s%n",
+                    a.getNumeroIdentificacao(), a.getAndar(), a.getTipoApartamento(), a.getStatus());
+        }
+        int numero = lerInt("Digite o nÃºmero do apartamento: ");
+        int andar = lerInt("Digite o andar do apartamento: ");
+        String chave = numero + "-" + andar;
+        for (Apartamento a : e.getApartamentos()) {
+            if (a.getChaveIdentificacao().equals(chave)) return a;
+        }
+        System.out.println("[ERRO] Apartamento nÃ£o encontrado.");
+        return null;
+    }
+
+    public Morador selecionarMorador() {
+        Apartamento a = selecionarApartamento();
+        if (a == null) return null;
+        if (a.getMoradores().isEmpty()) {
+            System.out.println("Este apartamento nÃ£o possui moradores cadastrados.");
+            return null;
+        }
+        for (Morador m : a.getMoradores()) {
+            System.out.printf("Nome: %s | CPF: %s | Status: %s%n", m.getNome(), m.getCpf(), m.getStatus());
+        }
+        String cpf = lerTexto("Digite o CPF do morador: ").replaceAll("\\D", "");
+        for (Morador m : a.getMoradores()) {
+            if (m.getCpfNormalizado().equals(cpf)) return m;
+        }
+        System.out.println("[ERRO] Morador nÃ£o encontrado.");
+        return null;
+    }
+
+    // ==================== LEITURA DE DADOS ====================
+
+    public String lerTexto(String mensagem) {
+        System.out.print(mensagem);
+        return scanner.nextLine().trim();
+    }
+
+    public int lerInt(String mensagem) {
+        while (true) {
+            try {
+                return Integer.parseInt(lerTexto(mensagem));
+            } catch (NumberFormatException e) {
+                System.out.println("[ERRO] Digite um nÃºmero inteiro vÃ¡lido.");
+            }
+        }
+    }
+
+    public double lerDouble(String mensagem) {
+        while (true) {
+            try {
+                return Double.parseDouble(lerTexto(mensagem).replace(",", "."));
+            } catch (NumberFormatException e) {
+                System.out.println("[ERRO] Digite um valor numÃ©rico vÃ¡lido.");
+            }
+        }
+    }
+
+    public boolean lerSimNao(String mensagem) {
+        while (true) {
+            String resp = lerTexto(mensagem);
+            if (resp.equalsIgnoreCase("S")) return true;
+            if (resp.equalsIgnoreCase("N")) return false;
+            System.out.println("[ERRO] Digite S para Sim ou N para NÃ£o.");
+        }
+    }
+
+    public boolean lerSimNaoOpcional(String mensagem, boolean atual) {
+        while (true) {
+            String resp = lerTexto(mensagem + " [" + (atual ? "S" : "N") + "]: ");
+            if (resp.isEmpty()) return atual;
+            if (resp.equalsIgnoreCase("S")) return true;
+            if (resp.equalsIgnoreCase("N")) return false;
+            System.out.println("[ERRO] Digite S para Sim, N para NÃ£o ou pressione ENTER para manter.");
+        }
+    }
+
+    public Sexo lerSexo() {
+        while (true) {
+            String s = lerTexto("Sexo (M/F): ").toUpperCase();
+            if (s.equals("M")) return Sexo.M;
+            if (s.equals("F")) return Sexo.F;
+            System.out.println("[ERRO] Digite M ou F.");
+        }
+    }
+
+    public Sexo lerSexoOpcional(Sexo atual) {
+        while (true) {
+            String s = lerTexto("Sexo (M/F) [" + atual + "]: ").toUpperCase();
+            if (s.isEmpty()) return atual;
+            if (s.equals("M")) return Sexo.M;
+            if (s.equals("F")) return Sexo.F;
+            System.out.println("[ERRO] Digite M, F ou pressione ENTER para manter.");
+        }
+    }
+
+    public Status lerStatusOpcional(Status atual) {
+        while (true) {
+            String s = lerTexto("Status (ATIVO/INATIVO) [" + atual + "]: ").toUpperCase();
+            if (s.isEmpty()) return atual;
+            if (s.equals("ATIVO")) return Status.ATIVO;
+            if (s.equals("INATIVO")) return Status.INATIVO;
+            System.out.println("[ERRO] Digite ATIVO, INATIVO ou pressione ENTER para manter.");
+        }
+    }
+}
+===== C:\Users\Jackson\controle-condominios\src\view\MenuApartamento.java =====
+package view;
+
+import factory.FabricaApartamento;
+import factory.FabricaApartamentoLuxo;
+import factory.FabricaApartamentoPadrao;
+import model.Apartamento;
+import model.ApartamentoLuxo;
+import model.ApartamentoPadrao;
+import model.Condominio;
+import model.Edificio;
+import model.Morador;
+import model.Status;
+
+public class MenuApartamento {
+    private final ConsoleHelper console;
+
+    public MenuApartamento(ConsoleHelper console) {
+        this.console = console;
+    }
+
+    public void exibir() {
+        while (true) {
+            System.out.println("\n--- GERENCIAR APARTAMENTOS ---");
+            System.out.println("Cadastrar apartamento PadrÃ£o - digite 1");
+            System.out.println("Cadastrar apartamento Luxo   - digite 2");
+            System.out.println("Listar apartamentos          - digite 3");
+            System.out.println("Visualizar apartamento       - digite 4");
+            System.out.println("Editar apartamento           - digite 5");
+            System.out.println("Voltar                       - digite 0");
+            String opcao = console.lerTexto("OpÃ§Ã£o: ");
+
+            switch (opcao) {
+                case "1": cadastrar(false); break;
+                case "2": cadastrar(true); break;
+                case "3": listar(); break;
+                case "4": visualizar(); break;
+                case "5": editar(); break;
+                case "0": return;
+                default: System.out.println("[ERRO] OpÃ§Ã£o invÃ¡lida.");
+            }
+        }
+    }
+
+    private void cadastrar(boolean luxo) {
+        Edificio e = console.selecionarEdificio();
+        if (e == null) return;
+        Condominio c = console.buscarCondominioDoEdificio(e);
+        if (c != null && c.getStatus() != Status.ATIVO) {
+            System.out.println("[ERRO] O condomÃ­nio selecionado estÃ¡ INATIVO. Selecione um condomÃ­nio e edifÃ­cio ATIVOS.");
+            return;
+        }
+        if (e.getStatus() != Status.ATIVO) {
+            System.out.println("[ERRO] Selecione um edifÃ­cio ATIVO para cadastrar apartamentos.");
+            return;
+        }
+
+        try {
+            int numero = console.lerInt("NÃºmero do apartamento: ");
+            int andar = console.lerInt("Andar (0 a " + e.getAndares() + "): ");
+
+            FabricaApartamento fabrica;
+            if (luxo) {
+                String luminarias = console.lerTexto("Modelo de luminÃ¡rias: ");
+                boolean geladeira = console.lerSimNao("Possui geladeira embutida? (S/N): ");
+                boolean fogao = console.lerSimNao("Possui fogÃ£o embutido? (S/N): ");
+                fabrica = new FabricaApartamentoLuxo(luminarias, geladeira, fogao);
+            } else {
+                String armarios = console.lerTexto("Tipo de armÃ¡rios: ");
+                String pisos = console.lerTexto("Tipo de pisos: ");
+                fabrica = new FabricaApartamentoPadrao(armarios, pisos);
+            }
+
+            Apartamento novo = fabrica.criarApartamento(numero, andar, e.getNumeroIdentificacao());
+            e.adicionarApartamento(novo);
+            System.out.println("[OK] Apartamento " + novo.getTipoApartamento() + " cadastrado com status ATIVO.");
+        } catch (IllegalArgumentException ex) {
+            System.out.println("[ERRO] " + ex.getMessage());
+        }
+    }
+
+    private void listar() {
+        boolean encontrou = false;
+        System.out.println("\nLista de Apartamentos:");
+        for (Condominio c : console.getCondominios()) {
+            for (Edificio e : c.getEdificios()) {
+                for (Apartamento a : e.getApartamentos()) {
+                    encontrou = true;
+                    System.out.printf("Cond. %d | EdifÃ­cio %d | Apto nÂº %d (Andar %d) | Tipo: %s | Renda mÃ©dia: R$ %.2f | Status: %s%n",
+                            c.getNumeroIdentificacao(), e.getNumeroIdentificacao(),
+                            a.getNumeroIdentificacao(), a.getAndar(),
+                            a.getTipoApartamento(), a.calcularRendaMedia(), a.getStatus());
+                }
+            }
+        }
+        if (!encontrou) {
+            System.out.println("NÃ£o hÃ¡ apartamentos cadastrados.");
+        }
+    }
+
+    private void visualizar() {
+        Apartamento a = console.selecionarApartamento();
+        if (a == null) return;
+
+        System.out.println("\nDetalhes do Apartamento:");
+        System.out.println("Chave (NÃºmero-Andar): " + a.getChaveIdentificacao() + " | EdifÃ­cio: " + a.getIdEdificio());
+        System.out.println("Tipo: " + a.getTipoApartamento() + " | Status: " + a.getStatus());
+        System.out.printf("Renda mÃ©dia (moradores ativos): R$ %.2f%n", a.calcularRendaMedia());
+
+        if (a instanceof ApartamentoPadrao) {
+            ApartamentoPadrao p = (ApartamentoPadrao) a;
+            System.out.println("ArmÃ¡rios: " + p.getTipoArmarios() + " | Pisos: " + p.getTipoPisos());
+        } else if (a instanceof ApartamentoLuxo) {
+            ApartamentoLuxo l = (ApartamentoLuxo) a;
+            System.out.println("LuminÃ¡rias: " + l.getModeloLuminarias()
+                    + " | Geladeira embutida: " + (l.isTemGeladeira() ? "Sim" : "NÃ£o")
+                    + " | FogÃ£o embutido: " + (l.isTemFogao() ? "Sim" : "NÃ£o"));
+        }
+
+        System.out.println("Moradores vinculados: " + a.getMoradores().size());
+        for (Morador m : a.getMoradores()) {
+            System.out.printf("  - %s | CPF: %s | Idade: %d | Renda: R$ %.2f [%s]%n",
+                    m.getNome(), m.getCpf(), m.getIdadeCalculada(), m.getRendaMensal(), m.getStatus());
+        }
+    }
+
+    private void editar() {
+        Apartamento a = console.selecionarApartamento();
+        if (a == null) return;
+
+        try {
+            System.out.println("(Pressione ENTER para manter o valor atual)");
+            if (a instanceof ApartamentoPadrao) {
+                ApartamentoPadrao p = (ApartamentoPadrao) a;
+                String armarios = console.lerTexto("Tipo de armÃ¡rios [" + p.getTipoArmarios() + "]: ");
+                String pisos = console.lerTexto("Tipo de pisos [" + p.getTipoPisos() + "]: ");
+                Status status = console.lerStatusOpcional(a.getStatus());
+
+                if (!armarios.isEmpty()) p.setTipoArmarios(armarios);
+                if (!pisos.isEmpty()) p.setTipoPisos(pisos);
+                a.setStatus(status);
+            } else if (a instanceof ApartamentoLuxo) {
+                ApartamentoLuxo l = (ApartamentoLuxo) a;
+                String lum = console.lerTexto("Modelo de luminÃ¡rias [" + l.getModeloLuminarias() + "]: ");
+                boolean geladeira = console.lerSimNaoOpcional("Tem geladeira embutida (S/N)", l.isTemGeladeira());
+                boolean fogao = console.lerSimNaoOpcional("Tem fogÃ£o embutido (S/N)", l.isTemFogao());
+                Status status = console.lerStatusOpcional(a.getStatus());
+
+                if (!lum.isEmpty()) l.setModeloLuminarias(lum);
+                l.setTemGeladeira(geladeira);
+                l.setTemFogao(fogao);
+                a.setStatus(status);
+            }
+
+            System.out.println("[OK] Apartamento atualizado com sucesso.");
+        } catch (IllegalArgumentException ex) {
+            System.out.println("[ERRO] " + ex.getMessage());
+        }
+    }
+}
+===== C:\Users\Jackson\controle-condominios\src\view\MenuCondominio.java =====
+package view;
+
+import model.Condominio;
+import model.Edificio;
+import model.Status;
+
+public class MenuCondominio {
+    private final ConsoleHelper console;
+
+    public MenuCondominio(ConsoleHelper console) {
+        this.console = console;
+    }
+
+    public void exibir() {
+        while (true) {
+            System.out.println("\n--- GERENCIAR CONDOMÃNIOS ---");
+            System.out.println("Cadastrar condomÃ­nio  - digite 1");
+            System.out.println("Listar condomÃ­nios    - digite 2");
+            System.out.println("Visualizar condomÃ­nio - digite 3");
+            System.out.println("Editar condomÃ­nio     - digite 4");
+            System.out.println("Voltar                - digite 0");
+            String opcao = console.lerTexto("OpÃ§Ã£o: ");
+
+            switch (opcao) {
+                case "1": cadastrar(); break;
+                case "2": console.exibirListaCondominios(); break;
+                case "3": visualizar(); break;
+                case "4": editar(); break;
+                case "0": return;
+                default: System.out.println("[ERRO] OpÃ§Ã£o invÃ¡lida.");
+            }
+        }
+    }
+
+    private void cadastrar() {
+        try {
+            int numero = console.lerInt("NÃºmero de identificaÃ§Ã£o: ");
+            if (console.buscarCondominioPorNumero(numero) != null) {
+                System.out.println("[ERRO] JÃ¡ existe condomÃ­nio com o nÃºmero " + numero + ".");
+                return;
+            }
+            String nome = console.lerTexto("Nome do condomÃ­nio: ");
+            String cidade = console.lerTexto("Cidade: ");
+            String bairro = console.lerTexto("Bairro: ");
+
+            Condominio novo = new Condominio(numero, nome, cidade, bairro);
+            console.getCondominios().add(novo);
+            System.out.println("[OK] CondomÃ­nio cadastrado com status ATIVO.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("[ERRO] " + e.getMessage());
+        }
+    }
+
+    private void visualizar() {
+        Condominio c = console.selecionarCondominio();
+        if (c == null) return;
+
+        System.out.println("\nDetalhes do CondomÃ­nio:");
+        System.out.println("NÃºmero: " + c.getNumeroIdentificacao());
+        System.out.println("Nome: " + c.getNome());
+        System.out.println("Cidade: " + c.getCidade() + " | Bairro: " + c.getBairro());
+        System.out.println("Status: " + c.getStatus());
+        System.out.println("EdifÃ­cios vinculados: " + c.getEdificios().size());
+        for (Edificio e : c.getEdificios()) {
+            System.out.printf("  - EdifÃ­cio nÂº %d (%d andares, %s) [%s]%n",
+                    e.getNumeroIdentificacao(), e.getAndares(), e.getCores(), e.getStatus());
+        }
+    }
+
+    private void editar() {
+        Condominio c = console.selecionarCondominio();
+        if (c == null) return;
+
+        try {
+            System.out.println("(Pressione ENTER para manter o valor atual)");
+            String nome = console.lerTexto("Nome [" + c.getNome() + "]: ");
+            String cidade = console.lerTexto("Cidade [" + c.getCidade() + "]: ");
+            String bairro = console.lerTexto("Bairro [" + c.getBairro() + "]: ");
+            Status status = console.lerStatusOpcional(c.getStatus());
+
+            if (!nome.isEmpty()) c.setNome(nome);
+            if (!cidade.isEmpty()) c.setCidade(cidade);
+            if (!bairro.isEmpty()) c.setBairro(bairro);
+            c.setStatus(status);
+
+            System.out.println("[OK] CondomÃ­nio atualizado com sucesso.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("[ERRO] " + e.getMessage());
+        }
+    }
+}
+===== C:\Users\Jackson\controle-condominios\src\view\MenuEdificio.java =====
+package view;
+
+import model.Apartamento;
+import model.Condominio;
+import model.Edificio;
+import model.Status;
+
+public class MenuEdificio {
+    private final ConsoleHelper console;
+
+    public MenuEdificio(ConsoleHelper console) {
+        this.console = console;
+    }
+
+    public void exibir() {
+        while (true) {
+            System.out.println("\n--- GERENCIAR EDIFÃCIOS ---");
+            System.out.println("Cadastrar edifÃ­cio  - digite 1");
+            System.out.println("Listar edifÃ­cios    - digite 2");
+            System.out.println("Visualizar edifÃ­cio - digite 3");
+            System.out.println("Editar edifÃ­cio     - digite 4");
+            System.out.println("Voltar              - digite 0");
+            String opcao = console.lerTexto("OpÃ§Ã£o: ");
+
+            switch (opcao) {
+                case "1": cadastrar(); break;
+                case "2": listar(); break;
+                case "3": visualizar(); break;
+                case "4": editar(); break;
+                case "0": return;
+                default: System.out.println("[ERRO] OpÃ§Ã£o invÃ¡lida.");
+            }
+        }
+    }
+
+    private void cadastrar() {
+        Condominio c = console.selecionarCondominio();
+        if (c == null) return;
+        if (c.getStatus() != Status.ATIVO) {
+            System.out.println("[ERRO] Selecione um condomÃ­nio ATIVO para cadastrar edifÃ­cios.");
+            return;
+        }
+
+        try {
+            int numero = console.lerInt("NÃºmero de identificaÃ§Ã£o do edifÃ­cio: ");
+            String cores = console.lerTexto("Cores de pintura: ");
+            int andares = console.lerInt("Quantidade de andares: ");
+
+            Edificio novo = new Edificio(numero, c.getNumeroIdentificacao(), cores, andares);
+            c.adicionarEdificio(novo);
+            System.out.println("[OK] EdifÃ­cio cadastrado com status ATIVO.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("[ERRO] " + e.getMessage());
+        }
+    }
+
+    private void listar() {
+        boolean encontrou = false;
+        System.out.println("\nLista de EdifÃ­cios:");
+        for (Condominio c : console.getCondominios()) {
+            for (Edificio e : c.getEdificios()) {
+                encontrou = true;
+                System.out.printf("CondomÃ­nio %d (%s) -> EdifÃ­cio nÂº %d | Andares: %d | Cores: %s | Status: %s%n",
+                        c.getNumeroIdentificacao(), c.getNome(), e.getNumeroIdentificacao(),
+                        e.getAndares(), e.getCores(), e.getStatus());
+            }
+        }
+        if (!encontrou) {
+            System.out.println("NÃ£o hÃ¡ edifÃ­cios cadastrados.");
+        }
+    }
+
+    private void visualizar() {
+        Edificio e = console.selecionarEdificio();
+        if (e == null) return;
+
+        System.out.println("\nDetalhes do EdifÃ­cio:");
+        System.out.println("NÃºmero: " + e.getNumeroIdentificacao() + " | ID CondomÃ­nio: " + e.getIdCondominio());
+        System.out.println("Cores: " + e.getCores() + " | Andares: " + e.getAndares());
+        System.out.println("Status: " + e.getStatus());
+        System.out.println("Apartamentos vinculados: " + e.getApartamentos().size());
+        for (Apartamento a : e.getApartamentos()) {
+            System.out.printf("  - Apto %s (%s) | Renda mÃ©dia: R$ %.2f [%s]%n",
+                    a.getChaveIdentificacao(), a.getTipoApartamento(), a.calcularRendaMedia(), a.getStatus());
+        }
+    }
+
+    private void editar() {
+        Edificio e = console.selecionarEdificio();
+        if (e == null) return;
+
+        try {
+            System.out.println("(Pressione ENTER para manter o valor atual)");
+            String cores = console.lerTexto("Cores [" + e.getCores() + "]: ");
+            String andaresStr = console.lerTexto("Andares [" + e.getAndares() + "]: ");
+            int novosAndares = andaresStr.isEmpty() ? e.getAndares() : Integer.parseInt(andaresStr);
+            Status novoStatus = console.lerStatusOpcional(e.getStatus());
+
+            e.setAndares(novosAndares);
+            if (!cores.isEmpty()) e.setCores(cores);
+            e.setStatus(novoStatus);
+            System.out.println("[OK] EdifÃ­cio atualizado com sucesso.");
+        } catch (NumberFormatException ex) {
+            System.out.println("[ERRO] Quantidade de andares invÃ¡lida.");
+        } catch (IllegalArgumentException ex) {
+            System.out.println("[ERRO] " + ex.getMessage());
+        }
+    }
+}
+===== C:\Users\Jackson\controle-condominios\src\view\MenuMorador.java =====
+package view;
+
+import model.Apartamento;
+import model.Condominio;
+import model.Edificio;
+import model.Morador;
+import model.Sexo;
+import model.Status;
+
+public class MenuMorador {
+    private final ConsoleHelper console;
+
+    public MenuMorador(ConsoleHelper console) {
+        this.console = console;
+    }
+
+    public void exibir() {
+        while (true) {
+            System.out.println("\n--- GERENCIAR MORADORES ---");
+            System.out.println("Cadastrar morador  - digite 1");
+            System.out.println("Listar moradores   - digite 2");
+            System.out.println("Visualizar morador - digite 3");
+            System.out.println("Editar morador     - digite 4");
+            System.out.println("Voltar             - digite 0");
+            String opcao = console.lerTexto("OpÃ§Ã£o: ");
+
+            switch (opcao) {
+                case "1": cadastrar(); break;
+                case "2": listar(); break;
+                case "3": visualizar(); break;
+                case "4": editar(); break;
+                case "0": return;
+                default: System.out.println("[ERRO] OpÃ§Ã£o invÃ¡lida.");
+            }
+        }
+    }
+
+    private void cadastrar() {
+        Apartamento a = console.selecionarApartamento();
+        if (a == null) return;
+        if (a.getStatus() != Status.ATIVO) {
+            System.out.println("[ERRO] Selecione um apartamento ATIVO para cadastrar moradores.");
+            return;
+        }
+
+        try {
+            String nome = console.lerTexto("Nome completo: ");
+            String cpf = console.lerTexto("CPF (11 dÃ­gitos): ");
+            String rg = console.lerTexto("RG (mÃ­nimo 5 dÃ­gitos): ");
+            Sexo sexo = console.lerSexo();
+            String dataNasc = console.lerTexto("Data de nascimento (dd/MM/yyyy): ");
+            double renda = console.lerDouble("Renda mensal (ex: 3500.00): ");
+
+            Morador novo = new Morador(nome, cpf, rg, sexo, dataNasc, renda);
+            a.adicionarMorador(novo);
+            System.out.println("[OK] Morador cadastrado com status ATIVO.");
+        } catch (IllegalArgumentException ex) {
+            System.out.println("[ERRO] " + ex.getMessage());
+        }
+    }
+
+    private void listar() {
+        boolean encontrou = false;
+        System.out.println("\nLista de Moradores:");
+        for (Condominio c : console.getCondominios()) {
+            for (Edificio e : c.getEdificios()) {
+                for (Apartamento a : e.getApartamentos()) {
+                    for (Morador m : a.getMoradores()) {
+                        encontrou = true;
+                        System.out.printf("Apto %s (Ed. %d) | Nome: %s | CPF: %s | Sexo: %s | Nasc: %s | Status: %s%n",
+                                a.getChaveIdentificacao(), e.getNumeroIdentificacao(), m.getNome(),
+                                m.getCpf(), m.getSexo(), m.getDataNascimento(), m.getStatus());
+                    }
+                }
+            }
+        }
+        if (!encontrou) {
+            System.out.println("NÃ£o hÃ¡ moradores cadastrados.");
+        }
+    }
+
+    private void visualizar() {
+        Morador m = console.selecionarMorador();
+        if (m == null) return;
+
+        System.out.println("\nDetalhes do Morador:");
+        System.out.println("Nome: " + m.getNome());
+        System.out.println("CPF: " + m.getCpf() + " | RG: " + m.getRg());
+        System.out.println("Sexo: " + m.getSexo() + " | Data de Nascimento: " + m.getDataNascimento()
+                + " (" + m.getIdadeCalculada() + " anos)");
+        System.out.printf("Renda Mensal: R$ %.2f | Status: %s%n", m.getRendaMensal(), m.getStatus());
+    }
+
+    private void editar() {
+        Morador m = console.selecionarMorador();
+        if (m == null) return;
+
+        try {
+            System.out.println("(Pressione ENTER para manter o valor atual)");
+            String nome = console.lerTexto("Nome [" + m.getNome() + "]: ");
+            if (!nome.isEmpty()) m.setNome(nome);
+
+            String rg = console.lerTexto("RG [" + m.getRg() + "]: ");
+            if (!rg.isEmpty()) m.setRg(rg);
+
+            String sexoStr = console.lerTexto("Sexo (M/F) [" + m.getSexo() + "]: ");
+            if (!sexoStr.isEmpty()) m.setSexo(Sexo.valueOf(sexoStr.toUpperCase()));
+
+            String data = console.lerTexto("Data de nascimento (dd/MM/yyyy) [" + m.getDataNascimento() + "]: ");
+            if (!data.isEmpty()) m.setDataNascimento(data);
+
+            String rendaStr = console.lerTexto("Renda mensal [" + m.getRendaMensal() + "]: ");
+            if (!rendaStr.isEmpty()) m.setRendaMensal(Double.parseDouble(rendaStr.replace(",", ".")));
+
+            m.setStatus(console.lerStatusOpcional(m.getStatus()));
+            System.out.println("[OK] Morador atualizado com sucesso.");
+        } catch (IllegalArgumentException ex) {
+            System.out.println("[ERRO] Valor invÃ¡lido: " + ex.getMessage());
+        }
+    }
+}
+===== C:\Users\Jackson\controle-condominios\src\view\MenuTerminal.java =====
+package view;
+
+import factory.FabricaApartamento;
+import factory.FabricaApartamentoLuxo;
+import factory.FabricaApartamentoPadrao;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+import model.Apartamento;
+import model.Condominio;
+import model.Edificio;
+import model.Morador;
+import model.Sexo;
+
+public class MenuTerminal {
+    private final Scanner scanner;
+    private final ConsoleHelper console;
+    private final MenuCondominio menuCondominio;
+    private final MenuEdificio menuEdificio;
+    private final MenuApartamento menuApartamento;
+    private final MenuMorador menuMorador;
+
+    public MenuTerminal() {
+        this.scanner = new Scanner(System.in);
+        List<Condominio> condominios = new ArrayList<>();
+        carregarDadosDemonstracao(condominios);
+
+        this.console = new ConsoleHelper(scanner, condominios);
+        this.menuCondominio = new MenuCondominio(console);
+        this.menuEdificio = new MenuEdificio(console);
+        this.menuApartamento = new MenuApartamento(console);
+        this.menuMorador = new MenuMorador(console);
+    }
+
+    private void carregarDadosDemonstracao(List<Condominio> condominios) {
+        Condominio condominio = new Condominio(1, "Residencial Vale Feliz", "Feliz", "Centro");
+        Edificio torreA = new Edificio(101, condominio.getNumeroIdentificacao(), "Branco e Cinza", 8);
+        condominio.adicionarEdificio(torreA);
+
+        FabricaApartamento fabricaPadrao = new FabricaApartamentoPadrao("MDF Branco", "Porcelanato");
+        FabricaApartamento fabricaLuxo = new FabricaApartamentoLuxo("LED Embutido", true, true);
+
+        Apartamento apto101 = fabricaPadrao.criarApartamento(101, 1, torreA.getNumeroIdentificacao());
+        Apartamento apto801 = fabricaLuxo.criarApartamento(801, 8, torreA.getNumeroIdentificacao());
+
+        apto101.adicionarMorador(new Morador("Ana Silva", "111.222.333-44", "1234567890", Sexo.F, "15/05/1992", 4500.0));
+        apto101.adicionarMorador(new Morador("Carlos Souza", "555.666.777-88", "0987654321", Sexo.M, "20/08/1989", 5500.0));
+
+        torreA.adicionarApartamento(apto101);
+        torreA.adicionarApartamento(apto801);
+        condominios.add(condominio);
+    }
+
+    public void iniciar() {
+        boolean executando = true;
+        while (executando) {
+            executando = menuPrincipal();
+        }
+        System.out.println("Sistema encerrado.");
+        scanner.close();
+    }
+
+    private boolean menuPrincipal() {
+        System.out.println("\n================ MENU PRINCIPAL ================");
+        System.out.println("Gerenciar CondomÃ­nios  - digite 1");
+        System.out.println("Gerenciar EdifÃ­cios    - digite 2");
+        System.out.println("Gerenciar Apartamentos - digite 3");
+        System.out.println("Gerenciar Moradores    - digite 4");
+        System.out.println("Sair                   - digite 0");
+        String opcao = console.lerTexto("OpÃ§Ã£o desejada: ");
+
+        switch (opcao) {
+            case "1":
+                menuCondominio.exibir();
+                return true;
+            case "2":
+                menuEdificio.exibir();
+                return true;
+            case "3":
+                menuApartamento.exibir();
+                return true;
+            case "4":
+                menuMorador.exibir();
+                return true;
+            case "0":
+                return false;
+            default:
+                System.out.println("[ERRO] OpÃ§Ã£o invÃ¡lida.");
+                return true;
+        }
+    }
+}

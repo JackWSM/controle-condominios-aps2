@@ -13,9 +13,16 @@ public class ApartamentoLuxo extends Apartamento {
             boolean temGeladeira,
             boolean temFogao) {
         super(numeroIdentificacao, andar, idEdificio);
-        this.modeloLuminarias = modeloLuminarias;
+        validarModeloLuminarias(modeloLuminarias);
+        this.modeloLuminarias = modeloLuminarias.trim();
         this.temGeladeira = temGeladeira;
         this.temFogao = temFogao;
+    }
+
+    private static void validarModeloLuminarias(String modeloLuminarias) {
+        if (modeloLuminarias == null || modeloLuminarias.trim().isEmpty()) {
+            throw new IllegalArgumentException("Modelo de luminárias não pode ser vazio.");
+        }
     }
 
     @Override
@@ -28,7 +35,8 @@ public class ApartamentoLuxo extends Apartamento {
     }
 
     public void setModeloLuminarias(String modeloLuminarias) {
-        this.modeloLuminarias = modeloLuminarias;
+        validarModeloLuminarias(modeloLuminarias);
+        this.modeloLuminarias = modeloLuminarias.trim();
     }
 
     public boolean isTemGeladeira() {

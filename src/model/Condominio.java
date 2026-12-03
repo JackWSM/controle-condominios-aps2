@@ -1,6 +1,7 @@
 package model;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Condominio {
@@ -33,7 +34,7 @@ public class Condominio {
     }
 
     /**
-     * validacao de duplicidade no numero condominio
+     * Adiciona um edifício ao condomínio, impedindo duplicidade de número de identificação.
      */
     public void adicionarEdificio(Edificio edificio) {
         if (edificio == null) {
@@ -50,6 +51,7 @@ public class Condominio {
     }
 
     public int getNumeroIdentificacao() { return numeroIdentificacao; }
+
     public void setNumeroIdentificacao(int numeroIdentificacao) {
         if (numeroIdentificacao <= 0) {
             throw new IllegalArgumentException("Número do condomínio deve ser positivo: " + numeroIdentificacao);
@@ -67,7 +69,15 @@ public class Condominio {
     public void setBairro(String bairro) { validarTexto(bairro, "Bairro"); this.bairro = bairro.trim(); }
 
     public Status getStatus() { return status; }
-    public void setStatus(Status status) { this.status = status; }
 
-    public List<Edificio> getEdificios() { return edificios; }
+    public void setStatus(Status status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status não pode ser nulo.");
+        }
+        this.status = status;
+    }
+
+    public List<Edificio> getEdificios() {
+        return Collections.unmodifiableList(edificios);
+    }
 }

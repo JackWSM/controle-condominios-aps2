@@ -38,6 +38,12 @@ public class MenuMorador {
     private void cadastrar() {
         Apartamento a = console.selecionarApartamento();
         if (a == null) return;
+        Edificio e = console.buscarEdificioDoApartamento(a);
+        Condominio c = e != null ? console.buscarCondominioDoEdificio(e) : null;
+        if ((c != null && c.getStatus() != Status.ATIVO) || (e != null && e.getStatus() != Status.ATIVO)) {
+            System.out.println("[ERRO] O condomínio ou edifício selecionado está INATIVO.");
+            return;
+        }
         if (a.getStatus() != Status.ATIVO) {
             System.out.println("[ERRO] Selecione um apartamento ATIVO para cadastrar moradores.");
             return;
@@ -52,6 +58,15 @@ public class MenuMorador {
             double renda = console.lerDouble("Renda mensal (ex: 3500.00): ");
 
             Morador novo = new Morador(nome, cpf, rg, sexo, dataNasc, renda);
+            if (console.existeMoradorComCpf(novo.getCpf(), null)) {
+                System.out.println("[ERRO] Já existe um morador cadastrado com o CPF " + novo.getCpf() + ".");
+                return;
+            }
+            if (console.existeMoradorComRg(novo.getRg(), null)) {
+                System.out.println("[ERRO] Já existe um morador cadastrado com o RG " + novo.getRg() + ".");
+                return;
+            }
+
             a.adicionarMorador(novo);
             System.out.println("[OK] Morador cadastrado com status ATIVO.");
         } catch (IllegalArgumentException ex) {
@@ -67,9 +82,10 @@ public class MenuMorador {
                 for (Apartamento a : e.getApartamentos()) {
                     for (Morador m : a.getMoradores()) {
                         encontrou = true;
-                        System.out.printf("Apto %s (Ed. %d) | Nome: %s | CPF: %s | Sexo: %s | Nasc: %s | Status: %s%n",
-                                a.getChaveIdentificacao(), e.getNumeroIdentificacao(), m.getNome(),
-                                m.getCpf(), m.getSexo(), m.getDataNascimento(), m.getStatus());
+                        System.out.printf("Cond. %d | Ed. %d | Apto %s | Nome: %s | CPF: %s | Sexo: %s | Nasc: %s | Renda: R$ %.2f | Status: %s%n",
+                                c.getNumeroIdentificacao(), e.getNumeroIdentificacao(),
+                                a.getChaveIdentificacao(), m.getNome(), m.getCpf(),
+                                m.getSexo(), m.getDataNascimento(), m.getRendaMensal(), m.getStatus());
                     }
                 }
             }
@@ -83,7 +99,15 @@ public class MenuMorador {
         Morador m = console.selecionarMorador();
         if (m == null) return;
 
+        Apartamento a = console.buscarApartamentoDoMorador(m);
+        Edificio e = a != null ? console.buscarEdificioDoApartamento(a) : null;
+        Condominio c = e != null ? console.buscarCondominioDoEdificio(e) : null;
+
         System.out.println("\nDetalhes do Morador:");
+        if (c != null && e != null && a != null) {
+            System.out.printf("Localização: Condomínio %d (%s) | Edifício %d | Apto %s%n",
+                    c.getNumeroIdentificacao(), c.getNome(), e.getNumeroIdentificacao(), a.getChaveIdentificacao());
+        }
         System.out.println("Nome: " + m.getNome());
         System.out.println("CPF: " + m.getCpf() + " | RG: " + m.getRg());
         System.out.println("Sexo: " + m.getSexo() + " | Data de Nascimento: " + m.getDataNascimento()
@@ -98,24 +122,34 @@ public class MenuMorador {
         try {
             System.out.println("(Pressione ENTER para manter o valor atual)");
             String nome = console.lerTexto("Nome [" + m.getNome() + "]: ");
-            if (!nome.isEmpty()) m.setNome(nome);
-
             String rg = console.lerTexto("RG [" + m.getRg() + "]: ");
-            if (!rg.isEmpty()) m.setRg(rg);
-
-            String sexoStr = console.lerTexto("Sexo (M/F) [" + m.getSexo() + "]: ");
-            if (!sexoStr.isEmpty()) m.setSexo(Sexo.valueOf(sexoStr.toUpperCase()));
-
+            Sexo novoSexo = console.lerSexoOpcional(m.getSexo());
             String data = console.lerTexto("Data de nascimento (dd/MM/yyyy) [" + m.getDataNascimento() + "]: ");
-            if (!data.isEmpty()) m.setDataNascimento(data);
-
             String rendaStr = console.lerTexto("Renda mensal [" + m.getRendaMensal() + "]: ");
-            if (!rendaStr.isEmpty()) m.setRendaMensal(Double.parseDouble(rendaStr.replace(",", ".")));
+            Status novoStatus = console.lerStatusOpcional(m.getStatus());
 
-            m.setStatus(console.lerStatusOpcional(m.getStatus()));
+            String novoNome = nome.isEmpty() ? m.getNome() : nome;
+            String novoRg = rg.isEmpty() ? m.getRg() : rg;
+            String novaData = data.isEmpty() ? m.getDataNascimento() : data;
+            double novaRenda = rendaStr.isEmpty() ? m.getRendaMensal() : Double.parseDouble(rendaStr.replace(",", "."));
+
+            Morador validacao = new Morador(novoNome, m.getCpf(), novoRg, novoSexo, novaData, novaRenda);
+            if (console.existeMoradorComRg(validacao.getRg(), m)) {
+                System.out.println("[ERRO] Já existe outro morador cadastrado com o RG " + validacao.getRg() + ".");
+                return;
+            }
+
+            m.setNome(novoNome);
+            m.setRg(novoRg);
+            m.setSexo(novoSexo);
+            m.setDataNascimento(novaData);
+            m.setRendaMensal(novaRenda);
+            m.setStatus(novoStatus);
             System.out.println("[OK] Morador atualizado com sucesso.");
+        } catch (NumberFormatException ex) {
+            System.out.println("[ERRO] Renda mensal inválida. Digite um valor numérico.");
         } catch (IllegalArgumentException ex) {
-            System.out.println("[ERRO] Valor inválido: " + ex.getMessage());
+            System.out.println("[ERRO] " + ex.getMessage());
         }
     }
 }
